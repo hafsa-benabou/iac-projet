@@ -1,0 +1,22 @@
+- hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Paquets installés
+      ansible.builtin.apt:
+        name: [nginx, postgresql]
+        update_cache: true
+    - name: Services démarrés et activés
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [nginx, postgresql]
+    - name: Page d'accueil du groupe
+      ansible.builtin.copy:
+        content: "<h1>Groupe 1</h1>"
+        dest: /var/www/html/index.html
+    - name: db.local déclaré
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        line: "127.0.0.1 db.local"
